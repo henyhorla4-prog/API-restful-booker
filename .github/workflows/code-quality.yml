@@ -1,0 +1,114 @@
+name: Code Quality Checks
+
+on:
+  push:
+    branches:
+      - main
+      - master
+      - develop
+  pull_request:
+    branches:
+      - main
+      - master
+      - develop
+
+jobs:
+  code-quality:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run syntax validation
+        run: npm run lint:files
+
+      - name: Check for security vulnerabilities
+        run: npm audit --audit-level moderate
+
+      - name: Validate Cypress configuration
+        run: npx cypress validate
+
+      - name: Check test file structure
+        run: |
+          echo "Checking for required test files..."
+          test -f cypress.config.js || (echo "cypress.config.js missing" && exit 1)
+          test -d cypress/e2e/features || (echo "cypress/e2e/features directory missing" && exit 1)
+          test -d cypress/pages || (echo "cypress/pages directory missing" && exit 1)
+          test -d cypress/support/step_definitions || (echo "cypress/support/step_definitions directory missing" && exit 1)
+          echo "✅ All required directories and files present"
+
+      - name: Verify test scenarios
+        run: |
+          echo "Counting test scenarios..."
+          FEATURE_COUNT=$(find cypress/e2e/features -name "*.feature" | wc -l)
+          STEP_COUNT=$(find cypress/support/step_definitions -name "*.js" | wc -l)
+          PAGE_COUNT=$(find cypress/pages -name "*.js" | wc -l)
+
+          echo "📊 Test Project Statistics:"
+          echo "- Feature files: $FEATURE_COUNT"
+          echo "- Step definition files: $STEP_COUNT"
+          echo "- Page object files: $PAGE_COUNT"
+
+          if [ "$FEATURE_COUNT" -eq 0 ]; then
+            echo "❌ No feature files found!"
+            exit 1
+          fi
+
+          if [ "$PAGE_COUNT" -eq 0 ]; then
+            echo "❌ No page objects found!"
+            exit 1
+          fi
+
+          echo "✅ Test structure validation passed"
+
+  test-coverage:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install coverage dependencies
+        run: npm install --save-dev @cypress/code-coverage nyc istanbul-lib-coverage
+
+      - name: Run tests with coverage
+        run: |
+          npx cypress run --env coverage=true
+        env:
+          CYPRESS_coverage: true
+
+      - name: Generate coverage report
+        run: |
+          if [ -d "coverage" ]; then
+            npx nyc report --reporter=text --reporter=lcov
+          else
+            echo "No coverage data found"
+          fi
+
+      - name: Upload coverage reports
+        uses: codecov/codecov-action@v3
+        if: success()
+        with:
+          file: ./coverage/lcov.info
+          flags: unittests
+          name: codecov-umbrella
+          fail_ci_if_error: false

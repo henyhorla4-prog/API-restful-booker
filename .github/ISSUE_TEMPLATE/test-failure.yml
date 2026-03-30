@@ -1,0 +1,49 @@
+---
+name: Test Failure Report
+about: Report a failing test in the CI/CD pipeline
+title: "[TEST FAILURE] - "
+labels: ["test-failure", "bug"]
+assignees: []
+---
+
+## Test Failure Details
+
+### Failed Test
+- **Test Name:** 
+- **Feature File:** 
+- **Step Definition:** 
+- **Page Object:** 
+
+### Environment
+- **Branch:** 
+- **Workflow Run:** 
+- **Browser:** 
+- **Node Version:** 
+
+### Failure Information
+- **Error Message:** 
+- **Stack Trace:** 
+- **Screenshots/Videos:** [Link to artifacts]
+
+### Steps to Reproduce
+1. 
+2. 
+3. 
+
+### Expected Behavior
+
+
+### Actual Behavior
+
+
+### Additional Context
+- **Test History:** 
+- **Recent Changes:** 
+- **Environment Differences:** 
+
+### Checklist
+- [ ] Screenshots attached
+- [ ] Videos reviewed
+- [ ] Logs checked
+- [ ] Local reproduction attempted
+- [ ] Related issues searched

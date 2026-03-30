@@ -1,0 +1,59 @@
+{
+  "name": "ui-testing-playground-cypress-bdd",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cypress BDD automation framework for UI Testing Playground using the page object model.",
+{
+  "name": "ui-testing-playground-cypress-bdd",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cypress BDD automation framework for UI Testing Playground using the page object model.",
+  "scripts": {
+    "cy:open": "node scripts/run-cypress.js open",
+    "cy:run": "node scripts/run-cypress.js run",
+    "cy:headed": "node scripts/run-cypress.js run --headed",
+    "cy:verify": "node scripts/run-cypress.js verify",
+    "cy:run:ci": "npx cypress run --record --parallel",
+    "cy:run:smoke": "npx cypress run --spec 'cypress/e2e/features/sample-app-login.feature'",
+    "cy:run:regression": "npx cypress run --spec 'cypress/e2e/features/**/*.feature'",
+    "test": "npm run cy:run",
+    "test:ci": "npm run cy:run:ci",
+    "test:smoke": "npm run cy:run:smoke",
+    "test:regression": "npm run cy:run:regression",
+    "lint:files": "node --check cypress.config.js scripts/run-cypress.js cypress/support/{**,}/*.js cypress/pages/*.js cypress/config/*.js",
+    "lint": "npm run lint:files",
+    "validate": "npm run lint && npx cypress validate",
+    "clean": "rm -rf node_modules package-lock.json && npm install",
+    "pre-commit": "npm run lint && npm run validate",
+    "ci": "npm run validate && npm run test:ci"
+  },
+  "devDependencies": {
+    "@badeball/cypress-cucumber-preprocessor": "^22.2.0",
+    "@bahmutov/cypress-esbuild-preprocessor": "^2.2.5",
+    "cypress": "13.17.0",
+    "esbuild": "^0.25.2"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/your-username/ui-testing-playground-cypress-bdd.git"
+  },
+  "keywords": [
+    "cypress",
+    "bdd",
+    "testing",
+    "automation",
+    "ui-testing",
+    "cucumber"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/your-username/ui-testing-playground-cypress/issues"
+  },
+  "homepage": "https://github.com/your-username/ui-testing-playground-cypress#readme"
+}
+}

@@ -1,0 +1,75 @@
+name: Performance Monitoring
+
+on:
+  workflow_dispatch:
+    inputs:
+      baseline:
+        description: 'Create new performance baseline'
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  performance-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run performance tests
+        run: |
+          npx cypress run --spec "cypress/e2e/features/**/*.feature" \
+            --config video=false \
+            --env performance=true
+
+      - name: Generate performance report
+        run: |
+          # Create a simple performance summary
+          echo "## Performance Test Results" >> performance-report.md
+          echo "- Test Run: $(date)" >> performance-report.md
+          echo "- Duration: Check Cypress output above" >> performance-report.md
+          echo "- Status: ${{ job.status }}" >> performance-report.md
+
+      - name: Upload performance report
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-report
+          path: performance-report.md
+          retention-days: 30
+
+  lighthouse-audit:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Lighthouse audit
+        uses: treosh/lighthouse-ci-action@v10
+        with:
+          urls: |
+            http://www.uitestingplayground.com/
+            http://www.uitestingplayground.com/sampleapp
+            http://www.uitestingplayground.com/alerts
+          configPath: .lighthouserc.json
+          uploadArtifacts: true
+          temporaryPublicStorage: true
